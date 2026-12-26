@@ -1,0 +1,15 @@
+ID,Area,Scenario,Automation Spec
+TC_AUTH_001,Authentication,Valid standard demo persona login,authentication.spec.ts
+TC_AUTH_002,Authentication,Valid problem demo persona login,authentication.spec.ts
+TC_AUTH_003,Authentication,Valid performance glitch persona login,authentication.spec.ts
+TC_AUTH_004,Authentication,Valid error persona login,authentication.spec.ts
+TC_AUTH_005,Authentication,Valid visual persona login,authentication.spec.ts
+TC_AUTH_006,Authentication,Locked-out user rejection,authentication.spec.ts
+TC_AUTH_007-012,Authentication,Six invalid credential combinations,authentication.spec.ts
+TC_AUTH_013,Authentication,Dismiss login error,authentication.spec.ts
+TC_AUTH_014,Authentication,Password field masking,authentication.spec.ts
+TC_AUTH_015,Authentication,Login page controls,authentication.spec.ts
+TC_INV_001-015,Inventory,Product catalogue sorting details and add-to-cart coverage,inventory-products.spec.ts
+TC_CART_001-008,Cart,Add remove badge persistence and checkout entry,cart.spec.ts
+TC_CHK_001-013,Checkout,Happy path required fields customer data totals and cancel flows,checkout.spec.ts
+TC_NAV_001-008,Navigation,Menu logout reset about links and protected routes,navigation-session.spec.ts
