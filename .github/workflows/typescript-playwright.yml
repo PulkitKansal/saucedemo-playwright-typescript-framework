@@ -50,6 +50,16 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+      - name: Upload JSON test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results-${{ matrix.browser }}
+          path:
+             test-results/results.json
+          if-no-files-found: warn
+          retention-days: 14
+
   publish-report:
     name: Publish Playwright reports
     if: always() && github.event_name != 'pull_request'
@@ -70,6 +80,14 @@ jobs:
           path: reports
           merge-multiple: false
 
+      - name: Download JSON test results
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: playwright-results-*
+          path: json-results
+          merge-multiple: false
+          
       - name: Build GitHub Pages site
         shell: bash
         run: |
