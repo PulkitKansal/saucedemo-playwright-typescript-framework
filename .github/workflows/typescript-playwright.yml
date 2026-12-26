@@ -6,6 +6,15 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 jobs:
   regression:
     name: regression (${{ matrix.browser }})
@@ -23,7 +32,7 @@ jobs:
           node-version: 22
           cache: npm
       - name: Install dependencies
-        run: npm install
+        run: npm ci
       - name: Install browser
         run: npx playwright install --with-deps ${{ matrix.browser }}
       - name: TypeScript type check
@@ -40,3 +49,61 @@ jobs:
             test-results/
           if-no-files-found: ignore
           retention-days: 14
+
+  publish-report:
+    name: Publish Playwright reports
+    if: always() && github.event_name != 'pull_request'
+    needs: regression
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Download browser reports
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: playwright-report-*
+          path: reports
+          merge-multiple: false
+
+      - name: Build GitHub Pages site
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require("fs");
+          const path = require("path");
+
+          const reportsRoot = path.join(process.cwd(), "reports");
+          const siteRoot = path.join(process.cwd(), "site");
+          const browsers = ["chromium", "firefox", "webkit"];
+
+          fs.rmSync(siteRoot, { recursive: true, force: true });
+          fs.mkdirSync(siteRoot, { recursive: true });
+
+          const links = [];
+          for (const browser of browsers) {
+            const source = path.join(reportsRoot, `playwright-report-${browser}`, "playwright-report");
+            const destination = path.join(siteRoot, browser);
+            if (!fs.existsSync(source)) continue;
+            fs.cpSync(source, destination, { recursive: true });
+            links.push(`<li><a href="${browser}/index.html">${browser}</a></li>`);
+          }
+
+          const reportContent = links.length
+            ? `<ul>${links.join("")}</ul>`
+            : "<p>No Playwright reports were generated for this run.</p>";
+          fs.writeFileSync(
+            path.join(siteRoot, "index.html"),
+            `<!doctype html><html><head><meta charset="utf-8"><title>Playwright Reports</title></head><body><h1>Playwright Reports</h1>${reportContent}</body></html>`
+          );
+          NODE
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
