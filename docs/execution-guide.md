@@ -1,58 +1,177 @@
-# Execution Guide (Windows 11 / PowerShell)
+# Execution Guide — SauceDemo TypeScript + Playwright
 
-## Prerequisites
-- Node.js 22 LTS (npm included)
-- Git
-- VS Code (recommended)
+**Platform:** Windows 11  
+**Terminal:** PowerShell  
+**Runtime:** Node.js 22  
+**Test Framework:** Playwright Test
 
-Check versions:
+This guide explains how to install, configure, execute and troubleshoot the SauceDemo TypeScript + Playwright automation framework.
+
+---
+
+## 1. Prerequisites
+
+Install the following tools:
+
+| Tool | Purpose |
+|---|---|
+| Node.js 22 LTS | JavaScript runtime |
+| npm | Package and dependency management |
+| Git | Source control |
+| Visual Studio Code | Recommended development environment |
+
+Verify the installations:
+
 ```powershell
 node --version
 npm --version
 git --version
 ```
 
-## Install
+---
+
+## 2. Clone the Repository
+
 ```powershell
-npm install
+git clone https://github.com/PulkitKansal/saucedemo-playwright-typescript-framework.git
+```
+
+Navigate to the project:
+
+```powershell
+cd saucedemo-playwright-typescript-framework
+```
+
+---
+
+## 3. Install Dependencies
+
+Install the exact dependency versions recorded in `package-lock.json`:
+
+```powershell
+npm ci
+```
+
+Install the Playwright browsers:
+
+```powershell
 npx playwright install
 ```
 
-Copy `.env.example` to `.env` if you need to override settings. Default URL is `https://www.saucedemo.com` and default demo password is `secret_sauce`.
+To install a particular browser only:
 
-## Run tests
+```powershell
+npx playwright install chromium
+npx playwright install firefox
+npx playwright install webkit
+```
+
+### Browser storage
+
+Playwright browser binaries are stored in a shared browser cache by default on Windows.
+
+Separate project dependencies do not necessarily require separate browser downloads. Playwright versions may require different browser revisions, so check the installed browser versions before assuming they can be reused.
+
+---
+
+## 4. Environment Configuration
+
+The project supports environment-based configuration.
+
+Copy the example configuration:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+The default application URL is:
+
+```text
+https://www.saucedemo.com
+```
+
+The demo password is:
+
+```text
+secret_sauce
+```
+
+The base URL and password can be configured through environment variables.
+
+Keep real credentials and local environment files out of source control. Never commit `.env`.
+
+---
+
+## 5. Running Tests
+
+### Run the complete test suite
+
 ```powershell
 npm test
+```
+
+This executes the configured browser projects.
+
+### Execute individual browsers
+
+Chromium:
+
+```powershell
 npm run test:chromium
+```
+
+Firefox:
+
+```powershell
 npm run test:firefox
+```
+
+WebKit:
+
+```powershell
 npm run test:webkit
+```
+
+### Additional execution modes
+
+Smoke tests:
+
+```powershell
 npm run test:smoke
+```
+
+Headed execution:
+
+```powershell
 npm run test:headed
+```
+
+Playwright UI mode:
+
+```powershell
 npm run test:ui
+```
+
+TypeScript type checking:
+
+```powershell
 npm run typecheck
 ```
 
-Show the HTML report:
-```powershell
-npm run test
-npm run test:report
-```
+---
 
-Run one spec:
+## 6. Run Specific Tests
+
+### Run a particular specification
+
 ```powershell
 npx playwright test tests/authentication.spec.ts
 ```
 
-Run one test by title:
+### Run a test by title
+
 ```powershell
 npx playwright test -g "locked out user"
 ```
 
-## CI
-GitHub Actions runs `npm install`, installs the matrix browser, performs TypeScript type checking, runs the suite and uploads the HTML report plus diagnostics as downloadable artifacts. CI reports are not committed to the repository.
-
-## Troubleshooting
-- If a browser executable is missing: `npx playwright install`
-- If dependencies are inconsistent: delete `node_modules` and run `npm install`
-- If the public demo is slow: inspect the trace and rerun the affected test; do not weaken assertions just to obtain a green build.
-- If the HTML report is not present after a failed run, inspect `test-results/` and the GitHub Actions artifact.
+### Run a specific specification in
